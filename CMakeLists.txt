@@ -60,6 +60,16 @@ if(BKCRACK_BUILD_COVERAGE)
         VERBATIM)
 endif()
 
+# sanitizers
+option(BKCRACK_ENABLE_SANITIZERS "Enable AddressSanitizer and UndefinedBehaviorSanitizer." OFF)
+if(BKCRACK_ENABLE_SANITIZERS)
+    if(NOT CMAKE_CXX_COMPILER_ID MATCHES "^(GNU|Clang|AppleClang)$")
+        message(FATAL_ERROR "BKCRACK_ENABLE_SANITIZERS requires GCC or Clang")
+    endif()
+    target_compile_options(bkcrack-core PUBLIC -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer)
+    target_link_options(bkcrack-core PUBLIC -fsanitize=address,undefined)
+endif()
+
 # code formatting
 find_program(BKCRACK_CLANG_FORMAT_EXECUTABLE clang-format DOC "Path to clang-format program used to format C++ code.")
 if(BKCRACK_CLANG_FORMAT_EXECUTABLE)
