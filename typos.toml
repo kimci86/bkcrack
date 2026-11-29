@@ -1,0 +1,6 @@
+# Configuration for typos spell checker (https://github.com/crate-ci/typos)
+[default]
+extend-ignore-re = [
+    # password internal representation in hexadecimal
+    "[0-9a-f]{8} [0-9a-f]{8} [0-9a-f]{8}",
+]
