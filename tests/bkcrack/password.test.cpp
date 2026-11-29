@@ -299,7 +299,6 @@ TEST("mask-based recovery attempt with solution out of given mask")
     CHECK(progress.done == 100);
     CHECK(progress.total == 100);
     CHECK(progress.state == Progress::State::Normal);
-    const auto s = os.str();
     CHECK(os.str().find("Password: passw*rd-1234 (as bytes: 70 61 73 73 77 2a 72 64 2d 31 32 33 34)") !=
           std::string::npos);
 }
