@@ -1015,7 +1015,7 @@ private:
     /// 0 means progress is not reported.
     const std::size_t progressDepth = [this]
     {
-        // Progress is not reported when the recursive exploration is not paralellized, because it is fast.
+        // Progress is not reported when the recursive exploration is not parallelized, because it is fast.
         if (parallelDepth < 0)
             return 0;
 
