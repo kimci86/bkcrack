@@ -2,6 +2,8 @@
 
 #include <TestRunner.hpp>
 
+#include <algorithm>
+#include <random>
 #include <string_view>
 
 TEST("crc32")
@@ -38,6 +40,27 @@ TEST("getZim1_10_32")
     CHECK(Crc32Tab::getZim1_10_32(0xc61eede4) == 0x12345400);
     CHECK(Crc32Tab::getZim1_10_32(0x73ce22d5) == 0x12345400);
     CHECK(Crc32Tab::getZim1_10_32(0x00ffffff) == 0xfffffc00);
+}
+
+TEST("getXip4 and getXi")
+{
+    auto generator = std::mt19937{};
+    auto dist32    = std::uniform_int_distribution<std::uint32_t>{};
+    auto dist8     = std::uniform_int_distribution<int>{0, 255};
+
+    for (auto i = 0; i < 1'000; ++i)
+    {
+        auto p = std::array<std::uint8_t, 4>{};
+        std::ranges::generate(p, [&] { return dist8(generator); });
+
+        auto x = std::array<std::uint32_t, 5>{};
+        x[0]   = dist32(generator);
+        for (int i = 0; i < 4; i++)
+            x[i + 1] = Crc32Tab::crc32(x[i], p[i]);
+
+        CHECK(Crc32Tab::getXip4(p, {lsb(x[1]), lsb(x[2]), lsb(x[3]), lsb(x[4])}) == x[4]);
+        CHECK(Crc32Tab::getXi(p, x[4]) == x[0]);
+    }
 }
 
 TEST("compute message CRC-32")

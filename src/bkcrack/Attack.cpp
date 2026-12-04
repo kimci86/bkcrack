@@ -100,18 +100,16 @@ void Attack::exploreYlists(int i)
 void Attack::testXlist()
 {
     // compute X7
-    for (auto i = 5; i <= 7; i++)
-        xlist[i] = (Crc32Tab::crc32(xlist[i - 1], data.plaintext[index + i - 1]) & mask<8, 32>) // discard the LSB
-                   | lsb(xlist[i]);                                                             // set the LSB
+    const auto p = std::array{data.plaintext[index + 3], data.plaintext[index + 4], data.plaintext[index + 5],
+                              data.plaintext[index + 6]};
+    xlist[7]     = Crc32Tab::getXip4(p, {lsb(xlist[4]), lsb(xlist[5]), lsb(xlist[6]), lsb(xlist[7])});
 
     // compute X3
-    auto x = xlist[7];
-    for (auto i = 6; i >= 3; i--)
-        x = Crc32Tab::crc32inv(x, data.plaintext[index + i]);
+    const auto x3 = Crc32Tab::getXi(p, xlist[7]);
 
     // check that X3 fits with Y1[26,32)
     const auto y1_26_32 = Crc32Tab::getYi_24_32(zlist[1], zlist[0]) & mask<26, 32>;
-    if (((ylist[3] - 1) * MultTab::multInv - lsb(x) - 1) * MultTab::multInv - y1_26_32 > maxdiff<26>)
+    if (((ylist[3] - 1) * MultTab::multInv - lsb(x3) - 1) * MultTab::multInv - y1_26_32 > maxdiff<26>)
         return;
 
     // decipher and filter by comparing with remaining contiguous plaintext forward
@@ -128,7 +126,7 @@ void Attack::testXlist()
     auto indexForward = data.offset + data.plaintext.size();
 
     // and also backward
-    auto keysBackward = Keys{x, ylist[3], zlist[3]};
+    auto keysBackward = Keys{x3, ylist[3], zlist[3]};
     for (auto p = std::reverse_iterator{data.plaintext.begin() + index + 3},
               c = std::reverse_iterator{data.ciphertext.begin() + data.offset + index + 3};
          p != data.plaintext.rend(); ++p, ++c)
