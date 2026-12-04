@@ -1,6 +1,7 @@
 #include "bkcrack/MultTab.hpp"
 
 #include <algorithm>
+#include <cassert>
 
 const MultTab MultTab::instance;
 
@@ -22,25 +23,32 @@ MultTab::MultTab()
         pointsLow.erase(first, last);
     }
 
-    const auto computeFiber = [](std::uint32_t point) -> std::vector<uint8_t>
+    const auto computeMultInvFiber = [](std::uint32_t point) -> std::pair<std::array<std::uint8_t, 2>, std::uint8_t>
     {
-        auto fiber = std::vector<uint8_t>{};
+        auto fiber = std::array<std::uint8_t, 2>{};
+        auto size  = std::uint8_t{};
         for (auto x = 0; x < 256; ++x)
             if (point - x * multInv <= maxdiff<24>)
-                fiber.push_back(x);
-        return fiber;
+            {
+                assert(size < fiber.size());
+                fiber[size++] = x;
+            }
+        return {fiber, size};
     };
 
     // compute fibers at each bucket start and for each collected cut
     for (auto msb = std::uint32_t{}; msb < 256; ++msb)
     {
-        buckets[msb].fibers[0] = computeFiber(msb << 24);
+        std::tie(multInvFibers[msb][0], multInvFiberSizes[msb][0]) = computeMultInvFiber(msb << 24);
 
+        multInvCuts[msb].fill(1 << 24);
         const auto& cutsLow = cutsLowByMsb[msb];
         for (auto i = 0u; i < cutsLow.size(); ++i)
         {
-            buckets[msb].cuts[i]       = cutsLow[i];
-            buckets[msb].fibers[i + 1] = computeFiber(msb << 24 | cutsLow[i]);
+            assert(i < multInvCuts[msb].size());
+            multInvCuts[msb][i] = cutsLow[i];
+            std::tie(multInvFibers[msb][i + 1], multInvFiberSizes[msb][i + 1]) =
+                computeMultInvFiber(msb << 24 | cutsLow[i]);
         }
     }
 }
