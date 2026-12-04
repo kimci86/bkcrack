@@ -5,6 +5,7 @@
 #include <bkcrack/Keys.hpp>
 #include <bkcrack/types.hpp>
 
+#include <bitset>
 #include <limits>
 #include <map>
 #include <optional>

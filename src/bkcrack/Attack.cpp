@@ -37,7 +37,7 @@ void Attack::exploreZlists(int i)
         const auto zim1_10_32 = Crc32Tab::getZim1_10_32(zlist[i]);
 
         // get Z{i-1}[2,16) values from keystream byte k{i-1} and Z{i-1}[10,16)
-        for (const auto zim1_2_16 : KeystreamTab::getZi_2_16_vector(data.keystream[index + i - 1], zim1_10_32))
+        for (const auto zim1_2_16 : KeystreamTab::getZi_2_16(data.keystream[index + i - 1], zim1_10_32))
         {
             // add Z{i-1}[2,32) to the Z-list
             zlist[i - 1] = zim1_10_32 | zim1_2_16;

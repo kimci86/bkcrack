@@ -2,6 +2,7 @@
 
 #include <TestRunner.hpp>
 
+#include <algorithm>
 #include <array>
 
 namespace
@@ -22,19 +23,19 @@ TEST("getByte")
     CHECK(KeystreamTab::getByte(0x23f4e3dc) == k[3]);
 }
 
-TEST("getZi_2_16_vector")
+TEST("getZi_2_16")
 {
-    CHECK(KeystreamTab::getZi_2_16_vector(k[0], 0x7000) == std::vector<std::uint32_t>{0x707c});
-    CHECK(KeystreamTab::getZi_2_16_vector(k[1], 0x2800) == std::vector<std::uint32_t>{0x29a8, 0x2aa4, 0x2ab0, 0x2b3c});
-    CHECK(KeystreamTab::getZi_2_16_vector(k[2], 0x6000) == std::vector<std::uint32_t>{0x6090, 0x6184, 0x63a4});
-    CHECK(KeystreamTab::getZi_2_16_vector(k[3], 0xe000) == std::vector<std::uint32_t>{0xe3dc});
+    CHECK(std::ranges::equal(KeystreamTab::getZi_2_16(k[0], 0x7000), std::array{0x707c}));
+    CHECK(std::ranges::equal(KeystreamTab::getZi_2_16(k[1], 0x2800), std::array{0x29a8, 0x2aa4, 0x2ab0, 0x2b3c}));
+    CHECK(std::ranges::equal(KeystreamTab::getZi_2_16(k[2], 0x6000), std::array{0x6090, 0x6184, 0x63a4}));
+    CHECK(std::ranges::equal(KeystreamTab::getZi_2_16(k[3], 0xe000), std::array{0xe3dc}));
 
-    CHECK(KeystreamTab::getZi_2_16_vector(k[0], 0x6000) == std::vector<std::uint32_t>{});
+    CHECK(KeystreamTab::getZi_2_16(k[0], 0x6000).empty());
 }
 
 TEST("hasZi_2_16")
 {
     for (auto ki = 0; ki < 256; ++ki)
         for (auto zi_10_16 = 0; zi_10_16 < (1 << 16); zi_10_16 += 1 << 10)
-            CHECK(KeystreamTab::hasZi_2_16(ki, zi_10_16) == !KeystreamTab::getZi_2_16_vector(ki, zi_10_16).empty());
+            CHECK(KeystreamTab::hasZi_2_16(ki, zi_10_16) == !KeystreamTab::getZi_2_16(ki, zi_10_16).empty());
 }
