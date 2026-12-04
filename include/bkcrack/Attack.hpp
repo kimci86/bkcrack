@@ -54,7 +54,7 @@ private:
     Progress&          progress;
 
     std::array<std::uint32_t, contiguousSize> zlist;
-    std::array<std::uint32_t, contiguousSize> ylist; // the first two elements are not used
+    std::array<std::uint32_t, contiguousSize> ylist; // the first element is not used
     std::array<std::uint32_t, contiguousSize> xlist; // the first four elements are not used
 
     std::uint8_t plaintextContributionX3_0_8;

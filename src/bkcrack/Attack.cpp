@@ -55,6 +55,9 @@ void Attack::exploreZlists(int i)
     }
     else // the Z-list is complete so iterate over possible Y values
     {
+        // get Y1[26,32) from Z1 and Z0[2,32)
+        ylist[1] = Crc32Tab::getYi_24_32(zlist[1], zlist[0]) & mask<26, 32>;
+
         // guess Y7[8,24) and keep prod == (Y7[8,32) - 1) * mult^-1
         for (auto y7_8_24 = std::uint32_t{}, prod = (MultTab::multInv * msb(ylist[7]) << 24) - MultTab::multInv;
              y7_8_24 < 1 << 24; y7_8_24 += 1 << 8, prod += MultTab::multInv << 8)
@@ -102,22 +105,18 @@ void Attack::exploreYlists(int i)
 
 void Attack::testXlist()
 {
-    // compute X7
-    const auto p = std::array{data.plaintext[index + 3], data.plaintext[index + 4], data.plaintext[index + 5],
-                              data.plaintext[index + 6]};
-    xlist[7]     = Crc32Tab::getXip4(p, {lsb(xlist[4]), lsb(xlist[5]), lsb(xlist[6]), lsb(xlist[7])});
-
-    // compute X3
-    const auto x3 = Crc32Tab::getXi(p, xlist[7]);
-
     // compute X3[0,8)
     const auto x3_0_8 =
         Crc32Tab::getXi_0_8(plaintextContributionX3_0_8, {lsb(xlist[4]), lsb(xlist[5]), lsb(xlist[6]), lsb(xlist[7])});
 
     // check that X3[0,8) fits with Y1[26,32)
-    const auto y1_26_32 = Crc32Tab::getYi_24_32(zlist[1], zlist[0]) & mask<26, 32>;
-    if (((ylist[3] - 1) * MultTab::multInv - x3_0_8 - 1) * MultTab::multInv - y1_26_32 > maxdiff<26>)
+    if (((ylist[3] - 1) * MultTab::multInv - x3_0_8 - 1) * MultTab::multInv - ylist[1] > maxdiff<26>)
         return;
+
+    // compute X7
+    const auto p = std::array{data.plaintext[index + 3], data.plaintext[index + 4], data.plaintext[index + 5],
+                              data.plaintext[index + 6]};
+    xlist[7]     = Crc32Tab::getXip4(p, {lsb(xlist[4]), lsb(xlist[5]), lsb(xlist[6]), lsb(xlist[7])});
 
     // decipher and filter by comparing with remaining contiguous plaintext forward
     auto keysForward = Keys{xlist[7], ylist[7], zlist[7]};
@@ -131,6 +130,9 @@ void Attack::testXlist()
     }
 
     auto indexForward = data.offset + data.plaintext.size();
+
+    // compute X3
+    const auto x3 = Crc32Tab::getXi(p, xlist[7]);
 
     // and also backward
     auto keysBackward = Keys{x3, ylist[3], zlist[3]};
