@@ -53,6 +53,24 @@ public:
         return crc32inv(crc32inv(crc32inv(crc32inv(Xip4, p[3]), p[2]), p[1]), p[0]);
     }
 
+    /// \param p p{i..i+3}
+    /// \param x LSB(X{i+1..i+4})
+    /// \return Xi using plaintext and four X low bytes
+    static auto getXi(std::array<std::uint8_t, 4> p, std::array<std::uint8_t, 4> x) -> std::uint32_t
+    {
+        const auto Xip4 = getXip4(p, x);
+        return getXi(p, Xip4);
+    }
+
+    /// \param plaintextContribution LSB(getXi(p{i..i+3}, {0, 0, 0, 0}))
+    /// \param x LSB(X{i+1..i+4})
+    /// \return LSB(Xi) using lookup tables
+    static auto getXi_0_8(std::uint8_t plaintextContribution, std::array<std::uint8_t, 4> x) -> std::uint8_t
+    {
+        return plaintextContribution ^ instance.xLsbContribution[0][x[0]] ^ instance.xLsbContribution[1][x[1]] ^
+               instance.xLsbContribution[2][x[2]] ^ instance.xLsbContribution[3][x[3]];
+    }
+
 private:
     // initialize lookup tables
     Crc32Tab();
@@ -60,6 +78,8 @@ private:
     // lookup tables
     std::array<std::uint32_t, 256> crctab;
     std::array<std::uint32_t, 256> crcinvtab;
+
+    std::array<std::array<std::uint8_t, 256>, 4> xLsbContribution;
 
     static const Crc32Tab instance;
 };

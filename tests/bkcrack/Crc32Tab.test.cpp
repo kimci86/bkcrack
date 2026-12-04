@@ -60,6 +60,9 @@ TEST("getXip4 and getXi")
 
         CHECK(Crc32Tab::getXip4(p, {lsb(x[1]), lsb(x[2]), lsb(x[3]), lsb(x[4])}) == x[4]);
         CHECK(Crc32Tab::getXi(p, x[4]) == x[0]);
+        CHECK(Crc32Tab::getXi(p, {lsb(x[1]), lsb(x[2]), lsb(x[3]), lsb(x[4])}) == x[0]);
+        const auto plaintextContribution = lsb(Crc32Tab::getXi(p, {0, 0, 0, 0}));
+        CHECK(Crc32Tab::getXi_0_8(plaintextContribution, {lsb(x[1]), lsb(x[2]), lsb(x[3]), lsb(x[4])}) == lsb(x[0]));
     }
 }
 

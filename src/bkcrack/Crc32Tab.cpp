@@ -21,4 +21,14 @@ Crc32Tab::Crc32Tab()
         crctab[b]           = crc;
         crcinvtab[msb(crc)] = crc << 8 ^ b;
     }
+
+    // precompute linear contributions of each LSB(Xj) to Xi
+    for (auto b = 0; b < 256; b++)
+    {
+        auto x                 = static_cast<std::uint8_t>(b);
+        xLsbContribution[0][x] = getXi({0, 0, 0, 0}, {x, 0, 0, 0});
+        xLsbContribution[1][x] = getXi({0, 0, 0, 0}, {0, x, 0, 0});
+        xLsbContribution[2][x] = getXi({0, 0, 0, 0}, {0, 0, x, 0});
+        xLsbContribution[3][x] = getXi({0, 0, 0, 0}, {0, 0, 0, x});
+    }
 }
