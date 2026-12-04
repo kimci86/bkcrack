@@ -7,18 +7,14 @@
 class MultTab
 {
 public:
-    /// \return a vector of bytes x such that
-    /// msb(x*mult^-1) is equal to msbprod or msbprod-1
-    static auto getMsbProdFiber2(std::uint8_t msbprodinv) -> const std::vector<std::uint8_t>&
+    /// \return a vector of bytes x such that (difference - x*mult^-1) <= maxdiff<24>
+    /// \note the vector contains between 0 and 2 values, on average 1 + 2^-16
+    static auto getMultInvFiber(std::uint32_t difference) -> const std::vector<std::uint8_t>&
     {
-        return instance.msbprodfiber2[msbprodinv];
-    }
-
-    /// \return a vector of bytes x such that
-    /// msb(x*mult^-1) is equal to msbprod, msbprod-1 or msbprod+1
-    static auto getMsbProdFiber3(std::uint8_t msbprodinv) -> const std::vector<std::uint8_t>&
-    {
-        return instance.msbprodfiber3[msbprodinv];
+        const auto& [cuts, fibers] = instance.buckets[msb(difference)];
+        const auto low24           = difference & mask<0, 24>;
+        const auto index           = (cuts[0] <= low24) + (cuts[1] <= low24) + (cuts[2] <= low24);
+        return fibers[index];
     }
 
     /// Multiplicative constant used in traditional PKWARE encryption
@@ -32,9 +28,16 @@ private:
     // initialize lookup tables
     MultTab();
 
-    // lookup tables
-    std::array<std::vector<std::uint8_t>, 256> msbprodfiber2;
-    std::array<std::vector<std::uint8_t>, 256> msbprodfiber3;
+    // Sets of x such that (difference - x*mult^-1) <= maxdiff<24> for a given msb(difference).
+    // The bucket interval has up to three cuts, splitting the interval in up to four parts.
+    struct FiberBucket
+    {
+        std::array<std::uint32_t, 3>             cuts{1u << 24, 1u << 24, 1u << 24};
+        std::array<std::vector<std::uint8_t>, 4> fibers;
+    };
+
+    // Map msb(difference) to its fibers
+    std::array<FiberBucket, 256> buckets;
 
     static const MultTab instance;
 };
