@@ -107,9 +107,12 @@ void Attack::testXlist()
         Crc32Tab::getXi_0_8(plaintextContributionX3_0_8, {lsb(xlist[4]), lsb(xlist[5]), lsb(xlist[6]), lsb(xlist[7])});
 
     // check that X3[0,8) fits with Y1[26,32)
-    if (((ylist[3] - 1) * MultTab::multInv - x3_0_8 - 1) * MultTab::multInv - ylist[1] > maxdiff<26>)
-        return;
+    if (((ylist[3] - 1) * MultTab::multInv - x3_0_8 - 1) * MultTab::multInv - ylist[1] <= maxdiff<26>)
+        testSolution();
+}
 
+void Attack::testSolution()
+{
     // compute X7
     const auto p = std::array{data.plaintext[index + 3], data.plaintext[index + 4], data.plaintext[index + 5],
                               data.plaintext[index + 6]};

@@ -41,8 +41,11 @@ private:
     // iterate recursively over Y-lists
     void exploreYlists(int i);
 
-    // check whether the X-list is valid or not
+    // filter derived X-list using Y1 constraint
     void testXlist();
+
+    // filter reconstructed state using remaining plaintext
+    void testSolution();
 
     const Data& data;
 
