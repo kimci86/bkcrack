@@ -3,7 +3,7 @@
 
 #include <bkcrack/types.hpp>
 
-#include <bitset>
+#include <span>
 
 /// Lookup tables for keystream related computations
 class KeystreamTab
@@ -16,19 +16,19 @@ public:
         return instance.keystreamtab[(zi & mask<0, 16>) >> 2];
     }
 
-    /// \return a vector of Zi[2,16) values having given [10,16) bits
-    /// such that getByte(zi) is equal to ki
-    /// \note the vector contains one element on average
-    static auto getZi_2_16_vector(std::uint8_t ki, std::uint32_t zi_10_16) -> const std::vector<std::uint32_t>&
+    /// \return Zi[2,16) values having given [10,16) bits such that getByte(zi) is equal to ki
+    /// \note there are between 0 and 5 returned values, on average 1
+    static auto getZi_2_16(std::uint8_t ki, std::uint32_t zi_10_16) -> std::span<const std::uint32_t>
     {
-        return instance.keystreaminvfiltertab[ki][(zi_10_16 & mask<0, 16>) >> 10];
+        const auto z_bits = (zi_10_16 & mask<0, 16>) >> 10;
+        return std::span{instance.keystreaminvfiltertab[ki][z_bits]}.first(instance.keystreaminvfiltersize[ki][z_bits]);
     }
 
-    /// \return true if the vector returned by getZi_2_16_vector is not empty,
-    /// false otherwise
+    /// \return true if getZi_2_16 result is not empty, false otherwise
     static auto hasZi_2_16(std::uint8_t ki, std::uint32_t zi_10_16) -> bool
     {
-        return instance.keystreaminvexists[ki][(zi_10_16 & mask<0, 16>) >> 10];
+        const auto z_bits = (zi_10_16 & mask<0, 16>) >> 10;
+        return instance.keystreaminvfiltersize[ki][z_bits];
     }
 
 private:
@@ -36,9 +36,9 @@ private:
     KeystreamTab();
 
     // lookup tables
-    std::array<std::uint8_t, 1 << 14>                           keystreamtab;
-    std::array<std::array<std::vector<std::uint32_t>, 64>, 256> keystreaminvfiltertab;
-    std::array<std::bitset<64>, 256>                            keystreaminvexists;
+    std::array<std::uint8_t, 1 << 14>                             keystreamtab;
+    std::array<std::array<std::array<std::uint32_t, 5>, 64>, 256> keystreaminvfiltertab;
+    std::array<std::array<std::uint8_t, 64>, 256>                 keystreaminvfiltersize;
 
     static const KeystreamTab instance;
 };

@@ -1,5 +1,7 @@
 #include "bkcrack/KeystreamTab.hpp"
 
+#include <cassert>
+
 const KeystreamTab KeystreamTab::instance;
 
 KeystreamTab::KeystreamTab()
@@ -9,7 +11,8 @@ KeystreamTab::KeystreamTab()
         const auto k = lsb((z_2_16 | 2) * (z_2_16 | 3) >> 8);
 
         keystreamtab[z_2_16 >> 2] = k;
-        keystreaminvfiltertab[k][z_2_16 >> 10].push_back(z_2_16);
-        keystreaminvexists[k].set(z_2_16 >> 10);
+        const auto i              = keystreaminvfiltersize[k][z_2_16 >> 10]++;
+        assert(i < keystreaminvfiltertab[k][z_2_16 >> 10].size());
+        keystreaminvfiltertab[k][z_2_16 >> 10][i] = z_2_16;
     }
 }

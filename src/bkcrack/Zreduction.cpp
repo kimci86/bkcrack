@@ -50,7 +50,7 @@ void Zreduction::reduce(Progress& progress)
 
         // generate the Z{i-1}[10,32) values
         for (const auto zi_10_32 : zi_vector)
-            for (const auto zi_2_16 : KeystreamTab::getZi_2_16_vector(keystream[i], zi_10_32))
+            for (const auto zi_2_16 : KeystreamTab::getZi_2_16(keystream[i], zi_10_32))
             {
                 // get Z{i-1}[10,32) from CRC32^-1
                 const auto zim1_10_32 = Crc32Tab::getZim1_10_32(zi_10_32 | zi_2_16);
@@ -59,7 +59,7 @@ void Zreduction::reduce(Progress& progress)
                 {
                     zim1_10_32_vector.push_back(zim1_10_32);
                     zim1_10_32_set.set(zim1_10_32 >> 10);
-                    number_of_zim1_2_32 += KeystreamTab::getZi_2_16_vector(keystream[i - 1], zim1_10_32).size();
+                    number_of_zim1_2_32 += KeystreamTab::getZi_2_16(keystream[i - 1], zim1_10_32).size();
                 }
             }
 
@@ -115,10 +115,10 @@ void Zreduction::generate()
     const auto number_of_zi_10_32 = zi_vector.size();
     for (auto i = std::size_t{}; i < number_of_zi_10_32; i++)
     {
-        const auto& zi_2_16_vector = KeystreamTab::getZi_2_16_vector(keystream[index], zi_vector[i]);
-        for (const auto zi_2_16 : zi_2_16_vector | std::views::drop(1))
+        const auto zi_2_16_values = KeystreamTab::getZi_2_16(keystream[index], zi_vector[i]);
+        for (const auto zi_2_16 : zi_2_16_values.subspan(1))
             zi_vector.push_back(zi_vector[i] | zi_2_16);
-        zi_vector[i] |= zi_2_16_vector[0];
+        zi_vector[i] |= zi_2_16_values[0];
     }
 }
 

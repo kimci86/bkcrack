@@ -17,6 +17,9 @@ Attack::Attack(const Data& data, std::size_t index, std::vector<Keys>& solutions
 , solutionsMutex{solutionsMutex}
 , exhaustive{exhaustive}
 , progress{progress}
+, plaintextContributionX3_0_8{lsb(Crc32Tab::getXi({data.plaintext[this->index + 3], data.plaintext[this->index + 4],
+                                                   data.plaintext[this->index + 5], data.plaintext[this->index + 6]},
+                                                  {0, 0, 0, 0}))}
 {
 }
 
@@ -34,7 +37,7 @@ void Attack::exploreZlists(int i)
         const auto zim1_10_32 = Crc32Tab::getZim1_10_32(zlist[i]);
 
         // get Z{i-1}[2,16) values from keystream byte k{i-1} and Z{i-1}[10,16)
-        for (const auto zim1_2_16 : KeystreamTab::getZi_2_16_vector(data.keystream[index + i - 1], zim1_10_32))
+        for (const auto zim1_2_16 : KeystreamTab::getZi_2_16(data.keystream[index + i - 1], zim1_10_32))
         {
             // add Z{i-1}[2,32) to the Z-list
             zlist[i - 1] = zim1_10_32 | zim1_2_16;
@@ -52,17 +55,18 @@ void Attack::exploreZlists(int i)
     }
     else // the Z-list is complete so iterate over possible Y values
     {
+        // get Y1[26,32) from Z1 and Z0[2,32)
+        ylist[1] = Crc32Tab::getYi_24_32(zlist[1], zlist[0]) & mask<26, 32>;
+
         // guess Y7[8,24) and keep prod == (Y7[8,32) - 1) * mult^-1
         for (auto y7_8_24 = std::uint32_t{}, prod = (MultTab::multInv * msb(ylist[7]) << 24) - MultTab::multInv;
              y7_8_24 < 1 << 24; y7_8_24 += 1 << 8, prod += MultTab::multInv << 8)
-            // get possible Y7[0,8) values
-            for (const auto y7_0_8 : MultTab::getMsbProdFiber3(msb(ylist[6]) - msb(prod)))
-                // filter Y7[0,8) using Y6[24,32)
-                if (prod + MultTab::multInv * y7_0_8 - (ylist[6] & mask<24, 32>) <= maxdiff<24>)
-                {
-                    ylist[7] = y7_0_8 | y7_8_24 | (ylist[7] & mask<24, 32>);
-                    exploreYlists(7);
-                }
+            // get possible Y7[0,8) values compatible with Y7[8,32) and Y6[24,32)
+            for (const auto y7_0_8 : MultTab::getMultInvFiber(maxdiff<24> + (ylist[6] & mask<24, 32>)-prod))
+            {
+                ylist[7] = y7_0_8 | y7_8_24 | (ylist[7] & mask<24, 32>);
+                exploreYlists(7);
+            }
     }
 }
 
@@ -73,15 +77,14 @@ void Attack::exploreYlists(int i)
         const auto fy  = (ylist[i] - 1) * MultTab::multInv;
         const auto ffy = (fy - 1) * MultTab::multInv;
 
-        // get possible LSB(Xi)
-        for (const auto xi_0_8 : MultTab::getMsbProdFiber2(msb(ffy - (ylist[i - 2] & mask<24, 32>))))
+        // get possible LSB(Xi) values compatible with Yi and Y{i-2}[24,32)
+        for (const auto xi_0_8 : MultTab::getMultInvFiber(ffy - (ylist[i - 2] & mask<24, 32>)))
         {
             // compute corresponding Y{i-1}
             const auto yim1 = fy - xi_0_8;
 
-            // filter values with Y{i-2}[24,32)
-            if (ffy - MultTab::multInv * xi_0_8 - (ylist[i - 2] & mask<24, 32>) <= maxdiff<24> &&
-                msb(yim1) == msb(ylist[i - 1]))
+            // filter values with Y{i-1}[24,32)
+            if (msb(yim1) == msb(ylist[i - 1]))
             {
                 // add Y{i-1} to the Y-list
                 ylist[i - 1] = yim1;
@@ -99,20 +102,21 @@ void Attack::exploreYlists(int i)
 
 void Attack::testXlist()
 {
+    // compute X3[0,8)
+    const auto x3_0_8 =
+        Crc32Tab::getXi_0_8(plaintextContributionX3_0_8, {lsb(xlist[4]), lsb(xlist[5]), lsb(xlist[6]), lsb(xlist[7])});
+
+    // check that X3[0,8) fits with Y1[26,32)
+    if (((ylist[3] - 1) * MultTab::multInv - x3_0_8 - 1) * MultTab::multInv - ylist[1] <= maxdiff<26>)
+        testSolution();
+}
+
+void Attack::testSolution()
+{
     // compute X7
-    for (auto i = 5; i <= 7; i++)
-        xlist[i] = (Crc32Tab::crc32(xlist[i - 1], data.plaintext[index + i - 1]) & mask<8, 32>) // discard the LSB
-                   | lsb(xlist[i]);                                                             // set the LSB
-
-    // compute X3
-    auto x = xlist[7];
-    for (auto i = 6; i >= 3; i--)
-        x = Crc32Tab::crc32inv(x, data.plaintext[index + i]);
-
-    // check that X3 fits with Y1[26,32)
-    const auto y1_26_32 = Crc32Tab::getYi_24_32(zlist[1], zlist[0]) & mask<26, 32>;
-    if (((ylist[3] - 1) * MultTab::multInv - lsb(x) - 1) * MultTab::multInv - y1_26_32 > maxdiff<26>)
-        return;
+    const auto p = std::array{data.plaintext[index + 3], data.plaintext[index + 4], data.plaintext[index + 5],
+                              data.plaintext[index + 6]};
+    xlist[7]     = Crc32Tab::getXip4(p, {lsb(xlist[4]), lsb(xlist[5]), lsb(xlist[6]), lsb(xlist[7])});
 
     // decipher and filter by comparing with remaining contiguous plaintext forward
     auto keysForward = Keys{xlist[7], ylist[7], zlist[7]};
@@ -127,8 +131,11 @@ void Attack::testXlist()
 
     auto indexForward = data.offset + data.plaintext.size();
 
+    // compute X3
+    const auto x3 = Crc32Tab::getXi(p, xlist[7]);
+
     // and also backward
-    auto keysBackward = Keys{x, ylist[3], zlist[3]};
+    auto keysBackward = Keys{x3, ylist[3], zlist[3]};
     for (auto p = std::reverse_iterator{data.plaintext.begin() + index + 3},
               c = std::reverse_iterator{data.ciphertext.begin() + data.offset + index + 3};
          p != data.plaintext.rend(); ++p, ++c)

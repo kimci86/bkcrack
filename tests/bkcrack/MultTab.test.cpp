@@ -3,34 +3,22 @@
 #include <TestRunner.hpp>
 
 #include <algorithm>
+#include <random>
 
-TEST("getMsbProdFiber2")
+TEST("getMultInvFiber")
 {
-    for (auto msbprodinv = 0; msbprodinv < 256; ++msbprodinv)
-    {
-        const auto fiber = MultTab::getMsbProdFiber2(msbprodinv);
-        for (auto x = 0; x < 256; ++x)
-        {
-            const auto m               = msb(x * MultTab::multInv);
-            const auto expectedInFiber = m == msbprodinv || m == (msbprodinv + 255) % 256;
-            const auto actuallyInFiber = std::ranges::find(fiber, x) != fiber.end();
-            CHECK(actuallyInFiber == expectedInFiber);
-        }
-    }
-}
+    auto generator = std::mt19937{};
+    auto dist      = std::uniform_int_distribution<std::uint32_t>{};
 
-TEST("getMsbProdFiber3")
-{
-    for (auto msbprodinv = 0; msbprodinv < 256; ++msbprodinv)
+    for (auto i = 0; i < 1'000; ++i)
     {
-        const auto fiber = MultTab::getMsbProdFiber3(msbprodinv);
+        const auto difference = dist(generator);
+
+        auto reference = std::vector<std::uint8_t>{};
         for (auto x = 0; x < 256; ++x)
-        {
-            const auto m = msb(x * MultTab::multInv);
-            const auto expectedInFiber =
-                m == msbprodinv || m == (msbprodinv + 255) % 256 || m == (msbprodinv + 1) % 256;
-            const auto actuallyInFiber = std::ranges::find(fiber, x) != fiber.end();
-            CHECK(actuallyInFiber == expectedInFiber);
-        }
+            if (difference - x * MultTab::multInv <= maxdiff<24>)
+                reference.push_back(x);
+
+        CHECK(std::ranges::equal(MultTab::getMultInvFiber(difference), reference));
     }
 }
