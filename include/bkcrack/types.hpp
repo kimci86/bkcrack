@@ -50,4 +50,11 @@ constexpr auto mask = std::uint32_t{~0u << begin & ~0u >> (32 - end)};
 template <int x>
 constexpr auto maxdiff = std::uint32_t{mask<0, x> + 0xff};
 
+/// Multiplicative constant used in traditional PKWARE encryption
+constexpr auto mult = std::uint32_t{0x08088405};
+
+/// Multiplicative inverse of mult modulo 2^32
+constexpr auto multInv = std::uint32_t{0xd94fa8cd};
+static_assert(mult * multInv == 1);
+
 #endif // BKCRACK_TYPES_HPP

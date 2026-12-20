@@ -16,7 +16,7 @@ TEST("getMultInvFiber")
 
         auto reference = std::vector<std::uint8_t>{};
         for (auto x = 0; x < 256; ++x)
-            if (difference - x * MultTab::multInv <= maxdiff<24>)
+            if (difference - x * multInv <= maxdiff<24>)
                 reference.push_back(x);
 
         CHECK(std::ranges::equal(MultTab::getMultInvFiber(difference), reference));

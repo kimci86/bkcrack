@@ -22,7 +22,7 @@ public:
     void update(std::uint8_t p)
     {
         x = Crc32Tab::crc32(x, p);
-        y = (y + lsb(x)) * MultTab::mult + 1;
+        y = (y + lsb(x)) * mult + 1;
         z = Crc32Tab::crc32(z, msb(y));
     }
 
@@ -33,7 +33,7 @@ public:
     void updateBackward(std::uint8_t c)
     {
         z = Crc32Tab::crc32inv(z, msb(y));
-        y = (y - 1) * MultTab::multInv - lsb(x);
+        y = (y - 1) * multInv - lsb(x);
         x = Crc32Tab::crc32inv(x, c ^ getK());
     }
 
@@ -41,7 +41,7 @@ public:
     void updateBackwardPlaintext(std::uint8_t p)
     {
         z = Crc32Tab::crc32inv(z, msb(y));
-        y = (y - 1) * MultTab::multInv - lsb(x);
+        y = (y - 1) * multInv - lsb(x);
         x = Crc32Tab::crc32inv(x, p);
     }
 

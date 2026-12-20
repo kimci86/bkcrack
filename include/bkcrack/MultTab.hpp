@@ -20,13 +20,6 @@ public:
         return std::span{instance.multInvFibers[high][index]}.first(instance.multInvFiberSizes[high][index]);
     }
 
-    /// Multiplicative constant used in traditional PKWARE encryption
-    static constexpr std::uint32_t mult = 0x08088405;
-
-    /// Multiplicative inverse of mult modulo 2^32
-    static constexpr std::uint32_t multInv = 0xd94fa8cd;
-    static_assert(mult * multInv == 1);
-
 private:
     // initialize lookup tables
     MultTab();

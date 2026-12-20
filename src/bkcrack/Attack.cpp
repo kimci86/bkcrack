@@ -59,8 +59,8 @@ void Attack::exploreZlists(int i)
         ylist[1] = Crc32Tab::getYi_24_32(zlist[1], zlist[0]) & mask<26, 32>;
 
         // guess Y7[8,24) and keep prod == (Y7[8,32) - 1) * mult^-1
-        for (auto y7_8_24 = std::uint32_t{}, prod = (MultTab::multInv * msb(ylist[7]) << 24) - MultTab::multInv;
-             y7_8_24 < 1 << 24; y7_8_24 += 1 << 8, prod += MultTab::multInv << 8)
+        for (auto y7_8_24 = std::uint32_t{}, prod = (multInv * msb(ylist[7]) << 24) - multInv; y7_8_24 < 1 << 24;
+             y7_8_24 += 1 << 8, prod += multInv << 8)
             // get possible Y7[0,8) values compatible with Y7[8,32) and Y6[24,32)
             for (const auto y7_0_8 : MultTab::getMultInvFiber(maxdiff<24> + (ylist[6] & mask<24, 32>)-prod))
             {
@@ -74,8 +74,8 @@ void Attack::exploreYlists(int i)
 {
     if (i != 3) // the Y-list is not complete so generate Y{i-1} values
     {
-        const auto fy  = (ylist[i] - 1) * MultTab::multInv;
-        const auto ffy = (fy - 1) * MultTab::multInv;
+        const auto fy  = (ylist[i] - 1) * multInv;
+        const auto ffy = (fy - 1) * multInv;
 
         // get possible LSB(Xi) values compatible with Yi and Y{i-2}[24,32)
         for (const auto xi_0_8 : MultTab::getMultInvFiber(ffy - (ylist[i - 2] & mask<24, 32>)))
@@ -107,7 +107,7 @@ void Attack::testXlist()
         Crc32Tab::getXi_0_8(plaintextContributionX3_0_8, {lsb(xlist[4]), lsb(xlist[5]), lsb(xlist[6]), lsb(xlist[7])});
 
     // check that X3[0,8) fits with Y1[26,32)
-    if (((ylist[3] - 1) * MultTab::multInv - x3_0_8 - 1) * MultTab::multInv - ylist[1] <= maxdiff<26>)
+    if (((ylist[3] - 1) * multInv - x3_0_8 - 1) * multInv - ylist[1] <= maxdiff<26>)
         testSolution();
 }
 
