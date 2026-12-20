@@ -23,7 +23,7 @@ public:
         z[6] = target.getZ();
 
         // derive Y5
-        y[5] = (y[6] - 1) * MultTab::multInv - lsb(x[6]);
+        y[5] = (y[6] - 1) * multInv - lsb(x[6]);
 
         // derive more Z bytes
         for (auto i = 6; 1 < i; i--)
@@ -35,10 +35,10 @@ public:
         for (const auto p5 : charset5)
         {
             x[5] = Crc32Tab::crc32inv(x[6], p5);
-            y[4] = (y[5] - 1) * MultTab::multInv - lsb(x[5]);
+            y[4] = (y[5] - 1) * multInv - lsb(x[5]);
             z[3] = Crc32Tab::crc32inv(z[4], msb(y[4]));
 
-            const auto y3_ignoring_lsb_x4 = (y[4] - 1) * MultTab::multInv;
+            const auto y3_ignoring_lsb_x4 = (y[4] - 1) * multInv;
             const auto msb_y3_min         = msb(y3_ignoring_lsb_x4 - 255);
             const auto msb_y3_max         = msb(y3_ignoring_lsb_x4 - 0);
 
@@ -88,8 +88,8 @@ protected:
     {
         if (i != 1) // the Y-list is not complete so generate Y{i-1} values
         {
-            const auto fy  = (y[i] - 1) * MultTab::multInv;
-            const auto ffy = (fy - 1) * MultTab::multInv;
+            const auto fy  = (y[i] - 1) * multInv;
+            const auto ffy = (fy - 1) * multInv;
 
             // get possible LSB(Xi) values compatible with Y{i-2}[24,32)
             for (const auto xi_0_8 : MultTab::getMultInvFiber(ffy - (y[i - 2] & mask<24, 32>)))
@@ -113,7 +113,7 @@ protected:
         else // the Y-list is complete
         {
             // only the X1 LSB was not set yet, so do it here
-            x[1] = (y[1] - 1) * MultTab::multInv - y[0];
+            x[1] = (y[1] - 1) * multInv - y[0];
             if (x[1] > 0xff)
                 return;
 
@@ -255,14 +255,14 @@ private:
 
             // precompute as much as we can about the next cipher state without knowing the password byte
             const auto x0_partial = Crc32Tab::crc32(initial.getX(), 0);
-            const auto y0_partial = initial.getY() * MultTab::mult + 1;
+            const auto y0_partial = initial.getY() * mult + 1;
             const auto z0_partial = Crc32Tab::crc32(initial.getZ(), 0);
 
             for (const auto pi : charset)
             {
                 // finish to update the cipher state
                 const auto x0 = x0_partial ^ Crc32Tab::crc32(0, pi);
-                const auto y0 = y0_partial + MultTab::mult * lsb(x0);
+                const auto y0 = y0_partial + mult * lsb(x0);
                 const auto z0 = z0_partial ^ Crc32Tab::crc32(0, msb(y0));
 
                 // SixCharactersRecovery::search is inlined below for performance
@@ -672,14 +672,14 @@ private:
 
                 // precompute as much as we can about the next cipher state without knowing the password byte
                 const auto x0_partial = Crc32Tab::crc32(afterPrefix.getX(), 0);
-                const auto y0_partial = afterPrefix.getY() * MultTab::mult + 1;
+                const auto y0_partial = afterPrefix.getY() * mult + 1;
                 const auto z0_partial = Crc32Tab::crc32(afterPrefix.getZ(), 0);
 
                 for (const auto pi : getCharsetAtDepth(depth))
                 {
                     // finish to update the cipher state
                     const auto x0 = x0_partial ^ Crc32Tab::crc32(0, pi);
-                    const auto y0 = y0_partial + MultTab::mult * lsb(x0);
+                    const auto y0 = y0_partial + mult * lsb(x0);
                     const auto z0 = z0_partial ^ Crc32Tab::crc32(0, msb(y0));
 
                     // SixCharactersRecovery::search is inlined below for performance

@@ -2,6 +2,7 @@
 
 #include <bkcrack/Crc32Tab.hpp>
 #include <bkcrack/KeystreamTab.hpp>
+#include <bkcrack/ModularSolver.hpp>
 #include <bkcrack/MultTab.hpp>
 #include <bkcrack/log.hpp>
 
@@ -58,42 +59,40 @@ void Attack::exploreZlists(int i)
         // get Y1[26,32) from Z1 and Z0[2,32)
         ylist[1] = Crc32Tab::getYi_24_32(zlist[1], zlist[0]) & mask<26, 32>;
 
-        // guess Y7[8,24) and keep prod == (Y7[8,32) - 1) * mult^-1
-        for (auto y7_8_24 = std::uint32_t{}, prod = (MultTab::multInv * msb(ylist[7]) << 24) - MultTab::multInv;
-             y7_8_24 < 1 << 24; y7_8_24 += 1 << 8, prod += MultTab::multInv << 8)
-            // get possible Y7[0,8) values compatible with Y7[8,32) and Y6[24,32)
-            for (const auto y7_0_8 : MultTab::getMultInvFiber(maxdiff<24> + (ylist[6] & mask<24, 32>)-prod))
+        // guess Y3[8,24) and keep prod == (Y3[8,32) - 1) * mult^-1
+        const auto y3_24_32 = ylist[3] & mask<24, 32>;
+        const auto bound    = maxdiff<24> + (ylist[2] & mask<24, 32>);
+        for (auto y3_8_24 = std::uint32_t{}, prod = multInv * y3_24_32 - multInv; y3_8_24 < 1u << 24;
+             y3_8_24 += 1u << 8, prod += multInv << 8)
+        {
+            // get possible Y3[0,8) values compatible with Y3[8,32) and Y2[24,32)
+            for (const auto y3_0_8 : MultTab::getMultInvFiber(bound - prod))
             {
-                ylist[7] = y7_0_8 | y7_8_24 | (ylist[7] & mask<24, 32>);
-                exploreYlists(7);
+                ylist[3] = y3_24_32 | y3_8_24 | y3_0_8;
+                exploreYlists(3);
             }
+        }
     }
 }
 
 void Attack::exploreYlists(int i)
 {
-    if (i != 3) // the Y-list is not complete so generate Y{i-1} values
+    if (i != 7) // the Y-list is not complete so generate Y{i+1} values
     {
-        const auto fy  = (ylist[i] - 1) * MultTab::multInv;
-        const auto ffy = (fy - 1) * MultTab::multInv;
-
-        // get possible LSB(Xi) values compatible with Yi and Y{i-2}[24,32)
-        for (const auto xi_0_8 : MultTab::getMultInvFiber(ffy - (ylist[i - 2] & mask<24, 32>)))
+        const auto base               = mult * ylist[i] + 1;
+        const auto upper              = (ylist[i + 1] & mask<24, 32>) | mask<0, 24>;
+        const auto [solutions, count] = ModularSolver::getSolutions(upper - base);
+        if (0u < count)
         {
-            // compute corresponding Y{i-1}
-            const auto yim1 = fy - xi_0_8;
-
-            // filter values with Y{i-1}[24,32)
-            if (msb(yim1) == msb(ylist[i - 1]))
-            {
-                // add Y{i-1} to the Y-list
-                ylist[i - 1] = yim1;
-
-                // set Xi value
-                xlist[i] = xi_0_8;
-
-                exploreYlists(i - 1);
-            }
+            xlist[i + 1] = solutions[0].x;
+            ylist[i + 1] = upper - solutions[0].y;
+            exploreYlists(i + 1);
+        }
+        if (1u < count)
+        {
+            xlist[i + 1] = solutions[1].x;
+            ylist[i + 1] = upper - solutions[1].y;
+            exploreYlists(i + 1);
         }
     }
     else // the Y-list is complete so check if the corresponding X-list is valid
@@ -107,7 +106,7 @@ void Attack::testXlist()
         Crc32Tab::getXi_0_8(plaintextContributionX3_0_8, {lsb(xlist[4]), lsb(xlist[5]), lsb(xlist[6]), lsb(xlist[7])});
 
     // check that X3[0,8) fits with Y1[26,32)
-    if (((ylist[3] - 1) * MultTab::multInv - x3_0_8 - 1) * MultTab::multInv - ylist[1] <= maxdiff<26>)
+    if (((ylist[3] - 1) * multInv - x3_0_8 - 1) * multInv - ylist[1] <= maxdiff<26>)
         testSolution();
 }
 
