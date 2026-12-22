@@ -14,7 +14,7 @@ TEST("FileError")
 
 TEST("openInput success")
 {
-    CHECK(openInput(__FILE__));
+    CHECK(openInput("tests/bkcrack/file.test.cpp"));
 }
 
 TEST("openInput failure")

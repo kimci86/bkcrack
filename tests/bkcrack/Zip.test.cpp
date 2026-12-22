@@ -9,7 +9,7 @@
 
 namespace
 {
-const auto testFolder = std::filesystem::path{__FILE__}.replace_filename("data");
+const auto testFolder = std::filesystem::path{"tests/bkcrack/data"};
 } // namespace
 
 TEST("Zip::Error")

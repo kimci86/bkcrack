@@ -17,7 +17,7 @@ function(bkcrack_add_unittest file)
     add_executable(unittest-${name} ${file})
     target_enable_warnings(unittest-${name})
     target_link_libraries(unittest-${name} PRIVATE bkcrack-testrunner ${ARGN})
-    add_test(NAME unittest.${name} COMMAND unittest-${name})
+    add_test(NAME unittest.${name} COMMAND unittest-${name} WORKING_DIRECTORY ${PROJECT_SOURCE_DIR})
 endfunction()
 
 # test the testing framework itself
