@@ -50,12 +50,12 @@ if(BKCRACK_BUILD_COVERAGE)
 
     add_custom_target(coverage
         COMMAND ${CMAKE_COMMAND} -E make_directory coverage
-        COMMAND ${BKCRACK_GCOVR_EXECUTABLE} --root ${CMAKE_SOURCE_DIR} --html-nested coverage/index.html
+        COMMAND ${BKCRACK_GCOVR_EXECUTABLE} --root ${PROJECT_SOURCE_DIR} --html-nested coverage/index.html
         COMMENT "Generating code coverage HTML report"
         VERBATIM)
 
     add_custom_target(coveralls
-        COMMAND ${BKCRACK_GCOVR_EXECUTABLE} --root ${CMAKE_SOURCE_DIR} --coveralls coverage.json
+        COMMAND ${BKCRACK_GCOVR_EXECUTABLE} --root ${PROJECT_SOURCE_DIR} --coveralls coverage.json
         COMMENT "Generating coverage.json report for coveralls.io"
         VERBATIM)
 endif()
