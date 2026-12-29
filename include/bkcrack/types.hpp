@@ -57,8 +57,11 @@ constexpr auto mult = std::uint32_t{0x08088405};
 constexpr auto multInv = std::uint32_t{0xd94fa8cd};
 static_assert(mult * multInv == 1);
 
+/// Number of contiguous known plaintext bytes needed to run the optional Z reduction phase
+constexpr std::size_t minContiguousSizeForReduction = 8;
+
 /// Number of contiguous known plaintext bytes required by the attack
-constexpr std::size_t contiguousSize = 8;
+constexpr std::size_t minContiguousSizeForAttack = 8;
 
 /// Total number of known plaintext bytes required by the attack
 constexpr std::size_t attackSize = 12;

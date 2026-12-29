@@ -13,7 +13,7 @@
 Attack::Attack(const Data& data, std::size_t index, std::vector<Keys>& solutions, std::mutex& solutionsMutex,
                bool exhaustive, Progress& progress)
 : data{data}
-, index{index + 1 - contiguousSize}
+, index{index + 1 - minContiguousSizeForAttack}
 , solutions{solutions}
 , solutionsMutex{solutionsMutex}
 , exhaustive{exhaustive}

@@ -39,9 +39,9 @@ void Zreduction::reduce(Progress& progress)
     auto zim1_10_32_set = std::bitset<1 << 22>{};
 
     progress.done  = 0;
-    progress.total = keystream.size() - contiguousSize;
+    progress.total = keystream.size() - minContiguousSizeForReduction;
 
-    for (auto i = index; i >= contiguousSize; i--)
+    for (auto i = index; i >= minContiguousSizeForReduction; i--)
     {
         zim1_10_32_vector.clear();
         zim1_10_32_set.reset();
@@ -101,12 +101,12 @@ void Zreduction::reduce(Progress& progress)
     if (tracking)
     {
         // put bestCopy in zi_vector only if bestIndex is not the index of zi_vector
-        if (bestIndex != contiguousSize - 1)
+        if (bestIndex != minContiguousSizeForReduction - 1)
             std::swap(zi_vector, bestCopy);
         index = bestIndex;
     }
     else
-        index = contiguousSize - 1;
+        index = minContiguousSizeForReduction - 1;
 }
 
 void Zreduction::generate()
