@@ -61,7 +61,7 @@ static_assert(mult * multInv == 1);
 constexpr std::size_t minContiguousSizeForReduction = 8;
 
 /// Number of contiguous known plaintext bytes required by the attack
-constexpr std::size_t minContiguousSizeForAttack = 8;
+constexpr std::size_t minContiguousSizeForAttack = 7;
 
 /// Total number of known plaintext bytes required by the attack
 constexpr std::size_t attackSize = 12;

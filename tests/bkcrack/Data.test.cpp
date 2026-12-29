@@ -182,8 +182,8 @@ TEST("not enough data")
     CHECK_THROWS(Data::Error, "ciphertext is smaller than plaintext",
                  Data{prefix(ciphertext, 12), {}, std::vector<std::uint8_t>('A', 13), -12, {}});
 
-    CHECK_THROWS(Data::Error, "not enough contiguous plaintext (7 bytes available, minimum is 8)",
-                 Data{ciphertext, {}, prefix(plaintext, 7), 0, {}});
+    CHECK_THROWS(Data::Error, "not enough contiguous plaintext (6 bytes available, minimum is 7)",
+                 Data{ciphertext, {}, prefix(plaintext, 6), 0, {}});
 
     CHECK_THROWS(Data::Error, "not enough plaintext (11 bytes available, minimum is 12)",
                  Data{ciphertext, {}, prefix(plaintext, 9), 0, {{10, 'd'}, {11, '!'}}});
