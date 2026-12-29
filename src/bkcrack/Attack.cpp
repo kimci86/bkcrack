@@ -66,7 +66,7 @@ void Attack::exploreZlists(int i)
              y3_8_24 += 1u << 8, prod += multInv << 8)
         {
             // get possible Y3[0,8) values compatible with Y3[8,32) and Y2[24,32)
-            for (const auto y3_0_8 : MultTab::getMultInvFiber(bound - prod))
+            for (const auto y3_0_8 : MultTab<24>::getMultInvFiber(bound - prod))
             {
                 ylist[3] = y3_24_32 | y3_8_24 | y3_0_8;
                 exploreYlists(3);

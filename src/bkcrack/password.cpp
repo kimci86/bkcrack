@@ -92,7 +92,7 @@ protected:
             const auto ffy = (fy - 1) * multInv;
 
             // get possible LSB(Xi) values compatible with Y{i-2}[24,32)
-            for (const auto xi_0_8 : MultTab::getMultInvFiber(ffy - (y[i - 2] & mask<24, 32>)))
+            for (const auto xi_0_8 : MultTab<24>::getMultInvFiber(ffy - (y[i - 2] & mask<24, 32>)))
             {
                 // compute corresponding Y{i-1}
                 const auto yim1 = fy - xi_0_8;
