@@ -57,4 +57,10 @@ constexpr auto mult = std::uint32_t{0x08088405};
 constexpr auto multInv = std::uint32_t{0xd94fa8cd};
 static_assert(mult * multInv == 1);
 
+/// Number of contiguous known plaintext bytes required by the attack
+constexpr std::size_t contiguousSize = 8;
+
+/// Total number of known plaintext bytes required by the attack
+constexpr std::size_t attackSize = 12;
+
 #endif // BKCRACK_TYPES_HPP

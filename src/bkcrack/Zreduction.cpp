@@ -1,6 +1,5 @@
 #include "bkcrack/Zreduction.hpp"
 
-#include <bkcrack/Attack.hpp>
 #include <bkcrack/Crc32Tab.hpp>
 #include <bkcrack/KeystreamTab.hpp>
 
@@ -40,9 +39,9 @@ void Zreduction::reduce(Progress& progress)
     auto zim1_10_32_set = std::bitset<1 << 22>{};
 
     progress.done  = 0;
-    progress.total = keystream.size() - Attack::contiguousSize;
+    progress.total = keystream.size() - contiguousSize;
 
-    for (auto i = index; i >= Attack::contiguousSize; i--)
+    for (auto i = index; i >= contiguousSize; i--)
     {
         zim1_10_32_vector.clear();
         zim1_10_32_set.reset();
@@ -102,12 +101,12 @@ void Zreduction::reduce(Progress& progress)
     if (tracking)
     {
         // put bestCopy in zi_vector only if bestIndex is not the index of zi_vector
-        if (bestIndex != Attack::contiguousSize - 1)
+        if (bestIndex != contiguousSize - 1)
             std::swap(zi_vector, bestCopy);
         index = bestIndex;
     }
     else
-        index = Attack::contiguousSize - 1;
+        index = contiguousSize - 1;
 }
 
 void Zreduction::generate()

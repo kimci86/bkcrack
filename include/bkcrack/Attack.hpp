@@ -28,12 +28,6 @@ public:
     /// Carry out the attack for the given Z[2,32) value
     void carryout(std::uint32_t z7_2_32);
 
-    /// Number of contiguous known plaintext bytes required by the attack
-    static constexpr std::size_t contiguousSize = 8;
-
-    /// Total number of known plaintext bytes required by the attack
-    static constexpr std::size_t attackSize = 12;
-
 private:
     // iterate recursively over Z-lists
     void exploreZlists(int i);

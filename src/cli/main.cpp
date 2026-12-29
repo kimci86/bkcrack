@@ -156,9 +156,9 @@ try
 
         // generate and reduce Zi[10,32) values
         auto zr = Zreduction{data.keystream};
-        if (data.keystream.size() > Attack::contiguousSize)
+        if (data.keystream.size() > contiguousSize)
         {
-            std::cout << "[" << put_time << "] Z reduction using " << (data.keystream.size() - Attack::contiguousSize)
+            std::cout << "[" << put_time << "] Z reduction using " << (data.keystream.size() - contiguousSize)
                       << " bytes of known plaintext" << std::endl;
 
             auto progress = ConsoleProgress{std::cout};
