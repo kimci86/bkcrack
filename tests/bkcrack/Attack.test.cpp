@@ -125,3 +125,25 @@ TEST("exhaustive attack")
     CHECK(progress.total == 16);
     CHECK(progress.state == Progress::State::Normal);
 }
+
+TEST("7 contiguous bytes")
+{
+    const auto plaintext2 = std::vector<std::uint8_t>{plaintext.begin() + 1, plaintext.begin() + 8};
+    const auto extra      = std::map<int, std::uint8_t>{{-2, 0x65 ^ 0x7d}, {9, 'l'}, {10, 'd'}, {11, '!'}};
+    const auto data       = Data{ciphertext, 0x81 ^ 0x0d, plaintext2, 1, extra};
+    auto       start      = 0;
+    auto       os         = std::ostringstream{};
+    auto       progress   = Progress{os};
+
+    const auto result = attack(data, z7_2_32, start, 6, 1, false, progress);
+
+    CHECK(result.size() == 1);
+    CHECK(result[0].getX() == 0xea9b4e4d);
+    CHECK(result[0].getY() == 0xba789085);
+    CHECK(result[0].getZ() == 0x5ff8707d);
+
+    CHECK(start == 8);
+    CHECK(progress.done == 8);
+    CHECK(progress.total == 16);
+    CHECK(progress.state == Progress::State::EarlyExit);
+}
