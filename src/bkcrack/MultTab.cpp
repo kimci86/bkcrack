@@ -2,16 +2,21 @@
 
 #include <algorithm>
 #include <cassert>
+#include <ranges>
 
-const MultTab MultTab::instance;
+template <std::size_t N>
+    requires(N == 24 || N == 26)
+const MultTab<N> MultTab<N>::instance;
 
-MultTab::MultTab()
+template <std::size_t N>
+    requires(N == 24 || N == 26)
+MultTab<N>::MultTab()
 {
     auto cutsLowByMsb = std::array<std::vector<std::uint32_t>, 256>{};
 
     // collect interval boundaries strictly in buckets
     for (auto x = std::uint32_t{}; x < 256; ++x)
-        for (const auto cut : {x * multInv, x * multInv + maxdiff<24> + 1})
+        for (const auto cut : {x * multInv, x * multInv + maxdiff<N> + 1})
             if (cut & mask<0, 24>)
                 cutsLowByMsb[msb(cut)].push_back(cut & mask<0, 24>);
 
@@ -23,12 +28,13 @@ MultTab::MultTab()
         pointsLow.erase(first, last);
     }
 
-    const auto computeMultInvFiber = [](std::uint32_t point) -> std::pair<std::array<std::uint8_t, 2>, std::uint8_t>
+    const auto computeMultInvFiber =
+        [](std::uint32_t point) -> std::pair<std::array<std::uint8_t, maxFiberSize>, std::uint8_t>
     {
-        auto fiber = std::array<std::uint8_t, 2>{};
+        auto fiber = std::array<std::uint8_t, maxFiberSize>{};
         auto size  = std::uint8_t{};
         for (auto x = 0; x < 256; ++x)
-            if (point - x * multInv <= maxdiff<24>)
+            if (point - x * multInv <= maxdiff<N>)
             {
                 assert(size < fiber.size());
                 fiber[size++] = x;
@@ -51,4 +57,11 @@ MultTab::MultTab()
                 computeMultInvFiber(msb << 24 | cutsLow[i]);
         }
     }
+
+    // check maxFiberSize and maxCuts are tight bounds
+    assert(maxFiberSize == std::ranges::max(multInvFiberSizes | std::views::transform(std::ranges::max)));
+    assert(maxCuts == std::ranges::max(cutsLowByMsb | std::views::transform(std::size<std::vector<std::uint32_t>>)));
 }
+
+template class MultTab<24>;
+template class MultTab<26>;

@@ -12,6 +12,15 @@ set_tests_properties(cli.attack PROPERTIES PASS_REGULAR_EXPRESSION "
 c4490e28 b414a23d 91404b31
 ")
 
+add_test(NAME cli.attack-seven-contiguous-bytes
+    COMMAND bkcrack -C secrets.zip -c spiral.svg -x 0 3c3f786d6c20 -x 7 657273696f --continue-attack 136250
+    WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}/example)
+set_tests_properties(cli.attack-seven-contiguous-bytes PROPERTIES PASS_REGULAR_EXPRESSION "
+.* Attack on 4194304 Z values at index 5
+.* Keys
+c4490e28 b414a23d 91404b31
+")
+
 add_test(NAME cli.password COMMAND bkcrack --password W4sF0rgotten)
 set_tests_properties(cli.password PROPERTIES PASS_REGULAR_EXPRESSION "c4490e28 b414a23d 91404b31")
 

@@ -1,7 +1,5 @@
 #include "bkcrack/Data.hpp"
 
-#include <bkcrack/Attack.hpp>
-
 #include <algorithm>
 #include <functional>
 #include <iterator>
@@ -18,9 +16,8 @@ Data::Data(std::vector<std::uint8_t> ciphertextArg, std::optional<std::uint8_t> 
 , plaintext{std::move(plaintextArg)}
 {
     // validate lengths
-    if (ciphertext.size() < Attack::attackSize)
-        throw Error{"ciphertext is too small for an attack (minimum length is " + std::to_string(Attack::attackSize) +
-                    ")"};
+    if (ciphertext.size() < attackSize)
+        throw Error{"ciphertext is too small for an attack (minimum length is " + std::to_string(attackSize) + ")"};
     if (ciphertext.size() < plaintext.size())
         throw Error{"ciphertext is smaller than plaintext"};
 
@@ -134,12 +131,12 @@ Data::Data(std::vector<std::uint8_t> ciphertextArg, std::optional<std::uint8_t> 
     }
 
     // check that there is enough known plaintext
-    if (plaintext.size() < Attack::contiguousSize)
+    if (plaintext.size() < minContiguousSizeForAttack)
         throw Error{"not enough contiguous plaintext (" + std::to_string(plaintext.size()) +
-                    " bytes available, minimum is " + std::to_string(Attack::contiguousSize) + ")"};
-    if (plaintext.size() + extraPlaintext.size() < Attack::attackSize)
+                    " bytes available, minimum is " + std::to_string(minContiguousSizeForAttack) + ")"};
+    if (plaintext.size() + extraPlaintext.size() < attackSize)
         throw Error{"not enough plaintext (" + std::to_string(plaintext.size() + extraPlaintext.size()) +
-                    " bytes available, minimum is " + std::to_string(Attack::attackSize) + ")"};
+                    " bytes available, minimum is " + std::to_string(attackSize) + ")"};
 
     // reorder remaining extra plaintext for filtering
     {
@@ -150,8 +147,8 @@ Data::Data(std::vector<std::uint8_t> ciphertextArg, std::optional<std::uint8_t> 
             [this](const std::pair<std::size_t, std::uint8_t>& a, const std::pair<std::size_t, std::uint8_t>& b)
             {
                 constexpr auto absdiff = [](std::size_t x, std::size_t y) { return x < y ? y - x : x - y; };
-                return absdiff(a.first, offset + Attack::contiguousSize) <
-                       absdiff(b.first, offset + Attack::contiguousSize);
+                return absdiff(a.first, offset + minContiguousSizeForAttack) <
+                       absdiff(b.first, offset + minContiguousSizeForAttack);
             });
     }
 
